@@ -1,5 +1,5 @@
 import Link from "next/link";
-import type { Company } from "@/data/companies";
+import { companyBase, isGeneral, ofCompany, type Company } from "@/data/companies";
 import { site } from "@/data/site";
 import { CompanyLogo } from "./CompanyLogo";
 import { Icon, SocialIcon } from "./Icon";
@@ -9,7 +9,9 @@ import { Bubbles, Caustics, WaveEdge } from "./water/WaterFx";
 
 const links = [
   { href: "/historia", label: "O Sindicato" },
+  { href: "/diretoria", label: "Diretoria" },
   { href: "/noticias", label: "Notícias" },
+  { href: "/convenios", label: "Convênios" },
   { href: "/filie-se", label: "Filie-se" },
   { href: "/juridico", label: "Assessoria jurídica" },
   { href: "/agenda", label: "Agenda" },
@@ -23,7 +25,8 @@ const socials = [
 ];
 
 export function Footer({ company }: { company: Company }) {
-  const base = `/${company.slug}`;
+  const general = isGeneral(company);
+  const base = companyBase(company);
   return (
     <footer className="relative isolate mt-20 bg-brand-navy-dark text-sky-100 md:mt-28">
       <WaveEdge position="top" className="-z-10" />
@@ -46,7 +49,7 @@ export function Footer({ company }: { company: Company }) {
                 Filie-se ao Sintaema
               </h2>
               <p className="mt-2 max-w-xl text-green-50">
-                Trabalhador(a) da {company.name}: defesa jurídica, informação e organização coletiva. Contribuição de{" "}
+                Trabalhador(a) {ofCompany(company)}: defesa jurídica, informação e organização coletiva. Contribuição de{" "}
                 {site.contribution}.
               </p>
             </div>
@@ -67,19 +70,30 @@ export function Footer({ company }: { company: Company }) {
         <div className="sm:col-span-2 lg:col-span-1">
           <div className="flex flex-wrap items-center gap-4">
             <Logo variant="light" />
-            <CompanyLogo company={company} size="sm" />
+            {general ? null : <CompanyLogo company={company} size="sm" />}
           </div>
           <p className="mt-5 max-w-sm text-sm leading-relaxed text-sky-100/80">{site.fullName}.</p>
           <p className="mt-5 font-display text-lg uppercase tracking-wide text-brand-green">
             {site.slogan}
           </p>
-          <Link
-            href="/"
-            className="group mt-4 inline-flex items-center gap-2 text-sm font-semibold text-white transition hover:text-brand-cyan"
-          >
-            <Icon name="arrowLeft" className="h-4 w-4 transition-transform group-hover:-translate-x-1" />
-            Escolher outra empresa
-          </Link>
+          <div className="mt-4 grid gap-2">
+            <Link
+              href="/empresas"
+              className="group inline-flex items-center gap-2 text-sm font-semibold text-white transition hover:text-brand-cyan"
+            >
+              <Icon name="building" className="h-4 w-4" />
+              {general ? "Sua empresa" : "Escolher outra empresa"}
+            </Link>
+            {general ? null : (
+              <Link
+                href="/"
+                className="group inline-flex items-center gap-2 text-sm font-semibold text-white transition hover:text-brand-cyan"
+              >
+                <Icon name="arrowLeft" className="h-4 w-4 transition-transform group-hover:-translate-x-1" />
+                Portal geral do SINTAEMA-SC
+              </Link>
+            )}
+          </div>
           <div className="mt-5 flex gap-2">
             {socials.map((social) => (
               <a

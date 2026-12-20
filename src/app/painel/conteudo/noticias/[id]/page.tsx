@@ -31,7 +31,7 @@ export default async function EditPostPage({ params }: { params: Promise<{ id: s
         </div>
         {post.status === "publicado" ? (
           <a
-            href={`/${post.companies[0] ?? "casan"}/noticias/${post.slug}`}
+            href={post.companies[0] ? `/${post.companies[0]}/noticias/${post.slug}` : `/noticias/${post.slug}`}
             target="_blank"
             rel="noreferrer"
             className="btn-secondary ring-1 ring-brand-navy/10"

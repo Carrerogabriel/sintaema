@@ -3,6 +3,7 @@ import { Icon } from "@/components/Icon";
 import { PageHero } from "@/components/PageHero";
 import { PdfActions } from "@/components/PdfActions";
 import { Reveal } from "@/components/Reveal";
+import { ofCompany } from "@/data/companies";
 import { site } from "@/data/content";
 import { legalAreas as areas, legalSteps as schedule } from "@/data/institucional";
 import { resolveCompany, type CompanyParams } from "@/lib/company";
@@ -16,7 +17,7 @@ export default async function LegalPage({ params }: CompanyParams) {
       <PageHero
         eyebrow="Assessoria"
         title="Jurídico"
-        description={`Trabalhador(a) da ${company.name}: o plantão dos advogados no SINTAEMA-SC ocorre ${site.lawyers}. Todos os atendimentos precisam de agendamento.`}
+        description={`Trabalhador(a) ${ofCompany(company)}: o plantão dos advogados no SINTAEMA-SC ocorre ${site.lawyers}. Todos os atendimentos precisam de agendamento.`}
         crumbs={[{ label: "Jurídico" }]}
         base={base}
       >

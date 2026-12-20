@@ -2,6 +2,7 @@ import { Icon } from "@/components/Icon";
 import { PageHero } from "@/components/PageHero";
 import { PdfActions } from "@/components/PdfActions";
 import { Reveal } from "@/components/Reveal";
+import { ofCompany } from "@/data/companies";
 import { eventsFor } from "@/data/content";
 import { resolveCompany, type CompanyParams } from "@/lib/company";
 import { formatShortDate } from "@/lib/format";
@@ -21,7 +22,7 @@ export default async function AgendaPage({ params }: CompanyParams) {
       <PageHero
         eyebrow="Calendário"
         title="Agenda"
-        description={`Atos, assembleias e atendimentos do SINTAEMA-SC para a categoria da ${company.name}.`}
+        description={`Atos, assembleias e atendimentos do SINTAEMA-SC para a categoria ${ofCompany(company)}.`}
         base={base}
         crumbs={[{ label: "Agenda" }]}
       >

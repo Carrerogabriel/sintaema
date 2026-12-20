@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { CompanyPicker } from "@/components/CompanyPicker";
 import { Icon } from "@/components/Icon";
@@ -5,6 +6,11 @@ import { Logo } from "@/components/Logo";
 import { DropRipples, Ocean, UnderwaterScene } from "@/components/water/WaterFx";
 import { companies } from "@/data/companies";
 import { site } from "@/data/site";
+
+export const metadata: Metadata = {
+  title: "Sua empresa",
+  description: "Escolha a empresa onde você trabalha para ver notícias, agenda e informações da sua base.",
+};
 
 export default function CompanySelectPage() {
   return (
@@ -30,7 +36,9 @@ export default function CompanySelectPage() {
 
       <div className="container-site flex-1 pb-16 pt-8 sm:pb-20 sm:pt-12">
         <div className="flex animate-fade-in items-center justify-between gap-4">
-          <Logo variant="light" />
+          <Link href="/" aria-label="Voltar ao portal do SINTAEMA-SC">
+            <Logo variant="light" />
+          </Link>
           <div className="flex items-center gap-2">
             <a
               href={`tel:+554832243868`}
@@ -51,7 +59,7 @@ export default function CompanySelectPage() {
 
         <div className="mx-auto mt-12 max-w-3xl text-center sm:mt-16">
           <p className="eyebrow animate-fade-up justify-center text-brand-cyan">
-            Portal da categoria
+            Sua empresa
           </p>
           <h1 className="mt-4 animate-fade-up font-display text-4xl font-semibold uppercase leading-[1.05] tracking-tight [animation-delay:80ms] sm:text-5xl md:text-6xl">
             Escolha a sua <span className="text-water">empresa</span>
@@ -65,6 +73,16 @@ export default function CompanySelectPage() {
         <div className="mx-auto mt-10 max-w-6xl sm:mt-14">
           <CompanyPicker companies={companies} />
         </div>
+
+        <p className="mt-10 text-center">
+          <Link
+            href="/"
+            className="group inline-flex items-center gap-2 text-sm font-semibold text-sky-100 transition hover:text-white"
+          >
+            <Icon name="arrowLeft" className="h-4 w-4 transition-transform group-hover:-translate-x-1" />
+            Voltar ao portal do SINTAEMA-SC
+          </Link>
+        </p>
       </div>
 
       <footer className="relative bg-brand-navy-dark py-6 text-center text-xs text-sky-100/60">

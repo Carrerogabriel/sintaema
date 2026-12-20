@@ -3,14 +3,27 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { FormEvent, useEffect, useRef, useState } from "react";
-import type { Company } from "@/data/companies";
+import { companyBase, isGeneral, type Company } from "@/data/companies";
 import { site } from "@/data/site";
 import { CompanyLogo } from "./CompanyLogo";
 import { Icon, SocialIcon } from "./Icon";
 import { Logo } from "./Logo";
 
-export const nav = [
+type NavItem = { href: string; label: string };
+
+/** Menu do portal geral, aberto a todos os públicos. */
+const generalNav: NavItem[] = [
   { href: "/historia", label: "O Sindicato" },
+  { href: "/diretoria", label: "Diretoria" },
+  { href: "/noticias", label: "Notícias" },
+  { href: "/juridico", label: "Jurídico" },
+  { href: "/convenios", label: "Convênios" },
+  { href: "/agenda", label: "Agenda" },
+  { href: "/contato", label: "Contato" },
+];
+
+/** Menu do espaço de cada empresa. */
+const companyNav: NavItem[] = [
   { href: "/noticias", label: "Notícias" },
   { href: "/noticias?categoria=Lutas", label: "Campanhas" },
   { href: "/noticias?categoria=Eleições", label: "Eleições" },
@@ -32,17 +45,29 @@ function isActive(pathname: string, href: string) {
   return pathname === href || pathname.startsWith(`${href}/`);
 }
 
-function SwitchCompany({ className = "", onClick }: { className?: string; onClick?: () => void }) {
+/** Abre o menu "Sua empresa" (no portal geral) ou troca de empresa (no espaço de uma empresa). */
+function SwitchCompany({
+  general,
+  className = "",
+  onClick,
+}: {
+  general: boolean;
+  className?: string;
+  onClick?: () => void;
+}) {
   return (
-    <Link href="/" onClick={onClick} className={className}>
-      <Icon name="arrowLeft" className="h-4 w-4 transition-transform group-hover:-translate-x-1" />
-      Trocar empresa
+    <Link href="/empresas" onClick={onClick} className={className}>
+      <Icon name={general ? "building" : "arrowLeft"} className="h-4 w-4 transition-transform group-hover:-translate-x-1" />
+      {general ? "Sua empresa" : "Trocar empresa"}
     </Link>
   );
 }
 
 export function Header({ company }: { company: Company }) {
-  const base = `/${company.slug}`;
+  const general = isGeneral(company);
+  const base = companyBase(company);
+  const home = base || "/";
+  const nav = general ? generalNav : companyNav;
   const router = useRouter();
   const pathname = usePathname();
   const [menuOpen, setMenuOpen] = useState(false);
@@ -123,11 +148,17 @@ export function Header({ company }: { company: Company }) {
               </span>
             </div>
             <div className="flex items-center gap-4">
-              <p className="hidden items-center gap-2 lg:flex">
-                <span className="text-sky-200/70">Você está em:</span>
-                <strong className="font-semibold text-white">{company.name}</strong>
-              </p>
-              <SwitchCompany className="group inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 font-semibold text-white transition hover:bg-white/20" />
+              {general ? null : (
+                <p className="hidden items-center gap-2 lg:flex">
+                  <span className="text-sky-200/70">Você está em:</span>
+                  <strong className="font-semibold text-white">{company.name}</strong>
+                  <span aria-hidden="true" className="text-sky-200/40">·</span>
+                  <Link href="/" className="font-semibold text-sky-100 transition hover:text-white">
+                    Portal geral
+                  </Link>
+                </p>
+              )}
+              <SwitchCompany general={general} className="group inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 font-semibold text-white transition hover:bg-white/20" />
               <Link href="/entrar" className="inline-flex items-center gap-1.5 font-semibold text-sky-100 transition hover:text-white">
                 <Icon name="user" className="h-3.5 w-3.5 text-brand-cyan" />
                 Área restrita
@@ -163,10 +194,18 @@ export function Header({ company }: { company: Company }) {
               scrolled ? "py-2" : "py-3 md:py-4"
             }`}
           >
-            <Link href={base} className="mr-auto flex shrink-0 items-center gap-3" aria-label={`Página inicial do SINTAEMA · ${company.name}`}>
+            <Link
+              href={home}
+              className="mr-auto flex shrink-0 items-center gap-3"
+              aria-label={general ? "Página inicial do SINTAEMA-SC" : `Página inicial do SINTAEMA · ${company.name}`}
+            >
               <Logo compact={scrolled} className="max-[399px]:[&>div]:hidden [&>div>p:last-child]:hidden sm:[&>div>p:last-child]:block" />
-              <span className="h-8 w-px bg-slate-200" aria-hidden="true" />
-              <CompanyLogo company={company} size="sm" className="!h-9" />
+              {general ? null : (
+                <>
+                  <span className="h-8 w-px bg-slate-200" aria-hidden="true" />
+                  <CompanyLogo company={company} size="sm" className="!h-9" />
+                </>
+              )}
             </Link>
 
             <nav aria-label="Menu principal" className="hidden xl:block">
@@ -218,6 +257,16 @@ export function Header({ company }: { company: Company }) {
               <Icon name="search" />
             </button>
 
+            {general ? (
+              <Link
+                href="/empresas"
+                className="hidden h-11 items-center gap-2 rounded-full border border-brand-navy/15 px-4 text-sm font-semibold text-brand-navy transition hover:border-brand-blue hover:text-brand-blue lg:inline-flex"
+              >
+                <Icon name="building" className="h-4 w-4" />
+                Sua empresa
+              </Link>
+            ) : null}
+
             <Link href={`${base}/filie-se`} className="btn-primary hidden !px-5 !py-2.5 sm:inline-flex">
               <Icon name="heart" className="h-4 w-4" />
               Filie-se
@@ -260,7 +309,7 @@ export function Header({ company }: { company: Company }) {
           <div className="flex items-center justify-between border-b border-white/10 px-5 py-4">
             <span className="flex items-center gap-3">
               <Logo variant="light" compact />
-              <CompanyLogo company={company} size="sm" className="!h-8" />
+              {general ? null : <CompanyLogo company={company} size="sm" className="!h-8" />}
             </span>
             <button
               type="button"
@@ -286,8 +335,8 @@ export function Header({ company }: { company: Company }) {
           <nav aria-label="Menu móvel" className="mt-4 flex-1 px-3">
             <ul>
               {[{ href: "", label: "Início" }, ...nav].map((item, index) => {
-                const href = `${base}${item.href}`;
-                const active = item.href === "" ? pathname === base : isActive(pathname, href);
+                const href = item.href === "" ? home : `${base}${item.href}`;
+                const active = item.href === "" ? pathname === home : isActive(pathname, href);
                 return (
                   <li
                     key={item.label}
@@ -313,7 +362,13 @@ export function Header({ company }: { company: Company }) {
           </nav>
 
           <div className="mt-6 space-y-4 border-t border-white/10 p-5">
+            {general ? null : (
+              <Link href="/" onClick={() => setMenuOpen(false)} className="btn-ghost w-full">
+                Portal geral do SINTAEMA-SC
+              </Link>
+            )}
             <SwitchCompany
+              general={general}
               onClick={() => setMenuOpen(false)}
               className="btn-ghost group w-full"
             />

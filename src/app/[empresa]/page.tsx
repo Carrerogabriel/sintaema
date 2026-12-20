@@ -8,6 +8,7 @@ import { Reveal } from "@/components/Reveal";
 import { Sidebar } from "@/components/Sidebar";
 import { Bubbles, Caustics, DropRipples, MovingWave, Ocean, UnderwaterScene } from "@/components/water/WaterFx";
 import { WaterJourney } from "@/components/water/WaterJourney";
+import { companies, isGeneral } from "@/data/companies";
 import { bulletinsFor, postsFor, site } from "@/data/content";
 import { resolveCompany, type CompanyParams } from "@/lib/company";
 import { categoryStyles, formatDate } from "@/lib/format";
@@ -23,7 +24,37 @@ const stats = [
   { value: 1, label: "Contribuição sobre o salário fixo", suffix: "%" },
 ];
 
-const services: Array<{ icon: IconName; title: string; text: string; path: string }> = [
+type Service = { icon: IconName; title: string; text: string; path: string };
+
+/** Atalhos do portal geral: quem é o sindicato e os serviços abertos a todos. */
+const generalServices: Service[] = [
+  {
+    icon: "users",
+    title: "Diretoria",
+    text: "Quem conduz o SINTAEMA-SC e como falar com a direção.",
+    path: "/diretoria",
+  },
+  {
+    icon: "scale",
+    title: "Assessoria jurídica",
+    text: "Plantão com advogados para questões trabalhistas e previdenciárias.",
+    path: "/juridico",
+  },
+  {
+    icon: "gift",
+    title: "Convênios",
+    text: "Benefícios e descontos para quem é filiado ao sindicato.",
+    path: "/convenios",
+  },
+  {
+    icon: "heart",
+    title: "Filiação",
+    text: "Organização, informação e defesa coletiva da categoria.",
+    path: "/filie-se",
+  },
+];
+
+const services: Service[] = [
   {
     icon: "scale",
     title: "Assessoria jurídica",
@@ -52,11 +83,13 @@ const services: Array<{ icon: IconName; title: string; text: string; path: strin
 
 export default async function CompanyHomePage({ params }: CompanyParams) {
   const { company, base } = await resolveCompany(params);
+  const general = isGeneral(company);
   const posts = postsFor(company.slug);
   const featured = posts.find((post) => post.featured) ?? posts[0];
-  const others = posts.filter((post) => post.slug !== featured.slug);
+  const others = posts.filter((post) => post.slug !== featured?.slug);
   const headlines = others.slice(0, 2);
-  const latest = others.slice(0, 6);
+  // Grade de duas colunas: número par de cartões para não sobrar um sozinho.
+  const latest = others.slice(0, Math.min(6, others.length - (others.length % 2)) || others.length);
   const bulletins = bulletinsFor(company.slug);
 
   return (
@@ -80,14 +113,20 @@ export default async function CompanyHomePage({ params }: CompanyParams) {
 
         <div className="container-site grid gap-10 pb-36 pt-10 sm:pt-14 md:pb-48 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] lg:items-center lg:gap-14 lg:pt-20">
           <div>
-            <div className="flex animate-fade-up flex-wrap items-center gap-4">
-              <CompanyLogo company={company} size="md" />
-              <span className="text-xs font-bold uppercase tracking-[0.18em] text-sky-200/90">
-                SINTAEMA-SC
-                <br />
-                <span className="text-brand-cyan">na {company.name}</span>
-              </span>
-            </div>
+            {general ? (
+              <p className="eyebrow animate-fade-up text-brand-cyan">
+                Sindicato dos Trabalhadores em Água, Esgoto e Meio Ambiente de SC
+              </p>
+            ) : (
+              <div className="flex animate-fade-up flex-wrap items-center gap-4">
+                <CompanyLogo company={company} size="md" />
+                <span className="text-xs font-bold uppercase tracking-[0.18em] text-sky-200/90">
+                  SINTAEMA-SC
+                  <br />
+                  <span className="text-brand-cyan">na {company.name}</span>
+                </span>
+              </div>
+            )}
             <h1 className="mt-7 animate-fade-up font-display text-[2.1rem] font-semibold uppercase leading-[1.05] tracking-tight [animation-delay:100ms] sm:text-5xl xl:text-6xl">
               {company.tagline}
             </h1>
@@ -95,59 +134,76 @@ export default async function CompanyHomePage({ params }: CompanyParams) {
               {company.description}
             </p>
             <div className="mt-8 flex animate-fade-up flex-wrap gap-3 [animation-delay:300ms]">
-              <Link href={`${base}/filie-se`} className="btn-primary">
-                <Icon name="heart" className="h-4 w-4" />
-                Filie-se
-              </Link>
-              <Link href={`${base}/noticias`} className="btn-ghost">
-                Notícias da categoria
-              </Link>
+              {general ? (
+                <>
+                  <Link href="/historia" className="btn-primary">
+                    Conheça o Sintaema
+                    <Icon name="arrowRight" className="h-4 w-4" />
+                  </Link>
+                  <Link href="/empresas" className="btn-ghost">
+                    <Icon name="building" className="h-4 w-4" />
+                    Sua empresa
+                  </Link>
+                </>
+              ) : (
+                <>
+                  <Link href={`${base}/filie-se`} className="btn-primary">
+                    <Icon name="heart" className="h-4 w-4" />
+                    Filie-se
+                  </Link>
+                  <Link href={`${base}/noticias`} className="btn-ghost">
+                    Notícias da categoria
+                  </Link>
+                </>
+              )}
             </div>
           </div>
 
-          <div className="grid gap-3">
-            <Link
-              href={`${base}/noticias/${featured.slug}`}
-              className="group animate-fade-up overflow-hidden rounded-3xl border border-white/10 bg-white/5 backdrop-blur-md transition duration-500 [animation-delay:350ms] hover:border-white/25 hover:bg-white/10"
-            >
-              <div className="relative aspect-[16/8] overflow-hidden">
-                <Image
-                  src={featured.image}
-                  alt={featured.imageAlt}
-                  fill
-                  className="object-cover transition duration-700 group-hover:scale-105"
-                  sizes="(min-width: 1024px) 480px, 100vw"
-                />
-                <span className="absolute left-3 top-3 inline-flex items-center gap-2 rounded-full bg-brand-green px-3 py-1 text-[11px] font-bold uppercase tracking-wide">
-                  <span className="h-1.5 w-1.5 animate-ping rounded-full bg-white" />
-                  Destaque
-                </span>
-              </div>
-              <div className="p-5">
-                <p className="text-xs text-sky-200/80">{formatDate(featured.date)}</p>
-                <p className="mt-1 line-clamp-3 font-display text-xl font-medium leading-snug transition group-hover:text-brand-cyan">
-                  {featured.title}
-                </p>
-              </div>
-            </Link>
-            {headlines.map((post, index) => (
+          {featured ? (
+            <div className="grid gap-3">
               <Link
-                key={post.slug}
-                href={`${base}/noticias/${post.slug}`}
-                className="group hidden animate-fade-up items-start gap-4 rounded-2xl border border-white/10 bg-white/5 p-4 backdrop-blur-md transition duration-300 hover:border-white/25 hover:bg-white/10 md:flex"
-                style={{ animationDelay: `${450 + index * 90}ms` }}
+                href={`${base}/noticias/${featured.slug}`}
+                className="group animate-fade-up overflow-hidden rounded-3xl border border-white/10 bg-white/5 backdrop-blur-md transition duration-500 [animation-delay:350ms] hover:border-white/25 hover:bg-white/10"
               >
-                <span
-                  className={`mt-0.5 shrink-0 rounded-full px-2 py-0.5 text-[10px] font-bold uppercase ${categoryStyles[post.category]}`}
-                >
-                  {post.category}
-                </span>
-                <span className="line-clamp-2 font-semibold leading-snug transition group-hover:text-brand-cyan">
-                  {post.title}
-                </span>
+                <div className="relative aspect-[16/8] overflow-hidden">
+                  <Image
+                    src={featured.image}
+                    alt={featured.imageAlt}
+                    fill
+                    className="object-cover transition duration-700 group-hover:scale-105"
+                    sizes="(min-width: 1024px) 480px, 100vw"
+                  />
+                  <span className="absolute left-3 top-3 inline-flex items-center gap-2 rounded-full bg-brand-green px-3 py-1 text-[11px] font-bold uppercase tracking-wide">
+                    <span className="h-1.5 w-1.5 animate-ping rounded-full bg-white" />
+                    Destaque
+                  </span>
+                </div>
+                <div className="p-5">
+                  <p className="text-xs text-sky-200/80">{formatDate(featured.date)}</p>
+                  <p className="mt-1 line-clamp-3 font-display text-xl font-medium leading-snug transition group-hover:text-brand-cyan">
+                    {featured.title}
+                  </p>
+                </div>
               </Link>
-            ))}
-          </div>
+              {headlines.map((post, index) => (
+                <Link
+                  key={post.slug}
+                  href={`${base}/noticias/${post.slug}`}
+                  className="group hidden animate-fade-up items-start gap-4 rounded-2xl border border-white/10 bg-white/5 p-4 backdrop-blur-md transition duration-300 hover:border-white/25 hover:bg-white/10 md:flex"
+                  style={{ animationDelay: `${450 + index * 90}ms` }}
+                >
+                  <span
+                    className={`mt-0.5 shrink-0 rounded-full px-2 py-0.5 text-[10px] font-bold uppercase ${categoryStyles[post.category]}`}
+                  >
+                    {post.category}
+                  </span>
+                  <span className="line-clamp-2 font-semibold leading-snug transition group-hover:text-brand-cyan">
+                    {post.title}
+                  </span>
+                </Link>
+              ))}
+            </div>
+          ) : null}
         </div>
         <Ocean />
       </section>
@@ -175,49 +231,96 @@ export default async function CompanyHomePage({ params }: CompanyParams) {
         </div>
       </section>
 
-      {/* ABOUT THE COMPANY */}
-      <section className="container-site mt-16 md:mt-20">
-        <Reveal variant="scale">
-          <div className="card grid overflow-hidden lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]">
-            <div className="relative flex flex-col justify-between gap-8 overflow-hidden bg-gradient-to-br from-brand-navy to-brand-blue p-7 text-white sm:p-10">
-              <div className="absolute -right-16 -top-16 h-56 w-56 animate-float rounded-full bg-white/10" aria-hidden="true" />
-              <Bubbles count={10} seed={17} rise="520px" />
-              <MovingWave fill="rgb(255 255 255 / 0.08)" className="h-16 animate-wave-slow" />
-              <MovingWave fill="rgb(255 255 255 / 0.08)" variant="b" className="h-12 animate-wave [animation-duration:10s]" />
-              <div className="relative">
-                <p className="eyebrow text-brand-cyan">A empresa</p>
-                <h2 className="mt-3 font-display text-3xl font-semibold uppercase leading-tight sm:text-4xl">
-                  {company.fullName}
-                </h2>
-                <p className="mt-3 inline-flex items-center gap-2 text-sm text-sky-100">
-                  <Icon name="pin" className="h-4 w-4" />
-                  {company.region}
-                </p>
+      {/* SUA EMPRESA (portal geral) */}
+      {general ? (
+        <section className="container-site mt-16 md:mt-20">
+          <Reveal variant="scale">
+            <div className="card grid overflow-hidden lg:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)]">
+              <div className="relative flex flex-col justify-between gap-6 overflow-hidden bg-gradient-to-br from-brand-navy to-brand-blue p-7 text-white sm:p-10">
+                <div className="absolute -right-16 -top-16 h-56 w-56 animate-float rounded-full bg-white/10" aria-hidden="true" />
+                <Bubbles count={10} seed={17} rise="520px" />
+                <MovingWave fill="rgb(255 255 255 / 0.08)" className="h-16 animate-wave-slow" />
+                <div className="relative">
+                  <p className="eyebrow text-brand-cyan">Sua empresa</p>
+                  <h2 className="mt-3 font-display text-3xl font-semibold uppercase leading-tight sm:text-4xl">
+                    Informação da sua base
+                  </h2>
+                  <p className="mt-3 text-sm leading-relaxed text-sky-100">
+                    Trabalha no saneamento catarinense? Escolha a sua empresa para ver as notícias,
+                    a agenda e os informativos da sua base.
+                  </p>
+                </div>
+                <Link
+                  href="/empresas"
+                  className="group relative inline-flex w-fit items-center gap-2 text-sm font-semibold text-white/90 transition hover:text-white"
+                >
+                  Ver todas as empresas
+                  <Icon name="arrowRight" className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+                </Link>
               </div>
-              <Link
-                href="/"
-                className="group relative inline-flex w-fit items-center gap-2 text-sm font-semibold text-white/90 transition hover:text-white"
-              >
-                <Icon name="arrowLeft" className="h-4 w-4 transition-transform group-hover:-translate-x-1" />
-                Escolher outra empresa
-              </Link>
-            </div>
-            <div className="p-7 sm:p-10">
-              <p className="eyebrow text-brand-green">O que o sindicato faz por você</p>
-              <ul className="mt-6 grid gap-4 sm:grid-cols-2">
-                {company.highlights.map((item, index) => (
-                  <Reveal as="li" key={item} delay={index * 80} className="flex gap-3">
-                    <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-brand-green-light text-brand-green-dark">
-                      <Icon name="check" className="h-4 w-4" strokeWidth={2.5} />
-                    </span>
-                    <span className="text-sm leading-relaxed text-slate-700">{item}</span>
+              <ul className="grid grid-cols-2 gap-3 p-6 sm:grid-cols-4 sm:p-8">
+                {companies.map((item, index) => (
+                  <Reveal as="li" key={item.slug} delay={index * 60}>
+                    <Link
+                      href={`/${item.slug}`}
+                      className="group flex h-full flex-col items-center justify-center gap-3 rounded-2xl border border-slate-100 bg-brand-sand/60 p-4 text-center transition duration-300 hover:-translate-y-1 hover:border-transparent hover:shadow-card-hover"
+                    >
+                      <CompanyLogo company={item} size="sm" />
+                      <span className="text-xs font-semibold leading-snug text-brand-navy">{item.name}</span>
+                    </Link>
                   </Reveal>
                 ))}
               </ul>
             </div>
-          </div>
-        </Reveal>
-      </section>
+          </Reveal>
+        </section>
+      ) : null}
+
+      {/* ABOUT THE COMPANY */}
+      {general ? null : (
+        <section className="container-site mt-16 md:mt-20">
+          <Reveal variant="scale">
+            <div className="card grid overflow-hidden lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]">
+              <div className="relative flex flex-col justify-between gap-8 overflow-hidden bg-gradient-to-br from-brand-navy to-brand-blue p-7 text-white sm:p-10">
+                <div className="absolute -right-16 -top-16 h-56 w-56 animate-float rounded-full bg-white/10" aria-hidden="true" />
+                <Bubbles count={10} seed={17} rise="520px" />
+                <MovingWave fill="rgb(255 255 255 / 0.08)" className="h-16 animate-wave-slow" />
+                <MovingWave fill="rgb(255 255 255 / 0.08)" variant="b" className="h-12 animate-wave [animation-duration:10s]" />
+                <div className="relative">
+                  <p className="eyebrow text-brand-cyan">A empresa</p>
+                  <h2 className="mt-3 font-display text-3xl font-semibold uppercase leading-tight sm:text-4xl">
+                    {company.fullName}
+                  </h2>
+                  <p className="mt-3 inline-flex items-center gap-2 text-sm text-sky-100">
+                    <Icon name="pin" className="h-4 w-4" />
+                    {company.region}
+                  </p>
+                </div>
+                <Link
+                  href="/empresas"
+                  className="group relative inline-flex w-fit items-center gap-2 text-sm font-semibold text-white/90 transition hover:text-white"
+                >
+                  <Icon name="arrowLeft" className="h-4 w-4 transition-transform group-hover:-translate-x-1" />
+                  Escolher outra empresa
+                </Link>
+              </div>
+              <div className="p-7 sm:p-10">
+                <p className="eyebrow text-brand-green">O que o sindicato faz por você</p>
+                <ul className="mt-6 grid gap-4 sm:grid-cols-2">
+                  {company.highlights.map((item, index) => (
+                    <Reveal as="li" key={item} delay={index * 80} className="flex gap-3">
+                      <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-brand-green-light text-brand-green-dark">
+                        <Icon name="check" className="h-4 w-4" strokeWidth={2.5} />
+                      </span>
+                      <span className="text-sm leading-relaxed text-slate-700">{item}</span>
+                    </Reveal>
+                  ))}
+                </ul>
+              </div>
+            </div>
+          </Reveal>
+        </section>
+      )}
 
       {/* NEWS + SIDEBAR */}
       <section className="container-site mt-16 grid gap-10 md:mt-20 lg:grid-cols-[minmax(0,1fr)_340px]">
@@ -247,7 +350,7 @@ export default async function CompanyHomePage({ params }: CompanyParams) {
 
       {/* CAMINHO DA ÁGUA */}
       <div className="mt-20 md:mt-28">
-        <WaterJourney companyName={company.name} />
+        <WaterJourney where={general ? "em Santa Catarina" : `na ${company.name}`} />
       </div>
 
       {/* SERVICES */}
@@ -259,12 +362,13 @@ export default async function CompanyHomePage({ params }: CompanyParams) {
               O sindicato ao seu lado
             </h2>
             <p className="mt-3 text-slate-600">
-              Do plantão jurídico às mobilizações, o SINTAEMA organiza a categoria da{" "}
-              {company.name} em defesa dos seus direitos.
+              {general
+                ? "Do plantão jurídico às mobilizações, o SINTAEMA organiza quem faz o saneamento funcionar em Santa Catarina."
+                : `Do plantão jurídico às mobilizações, o SINTAEMA organiza a categoria da ${company.name} em defesa dos seus direitos.`}
             </p>
           </Reveal>
           <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-            {services.map((service, index) => (
+            {(general ? generalServices : services).map((service, index) => (
               <Reveal key={service.title} delay={index * 90}>
                 <Link
                   href={`${base}${service.path}`}

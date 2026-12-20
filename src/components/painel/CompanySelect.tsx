@@ -31,7 +31,7 @@ export function CompanySelect({
       <label className="flex cursor-pointer items-center justify-between gap-4 rounded-xl bg-brand-sand px-4 py-3 ring-1 ring-brand-blue/10">
         <span>
           <span className="block text-sm font-bold text-brand-navy">Todas as empresas</span>
-          <span className="block text-xs text-slate-500">Conteúdo geral do sindicato, aparece em todos os portais</span>
+          <span className="block text-xs text-slate-500">Conteúdo geral: aparece na página inicial do site e em todas as empresas</span>
         </span>
         <input
           type="checkbox"

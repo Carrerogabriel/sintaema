@@ -1,8 +1,8 @@
 import { renderToBuffer } from "@react-pdf/renderer";
 import type { ReactElement } from "react";
 import type { DocumentProps } from "@react-pdf/renderer";
-import type { Company } from "@/data/companies";
-import { eventsFor, getPost, postsFor, type Category } from "@/data/content";
+import { companyBase, isGeneral, type Company } from "@/data/companies";
+import { categories, eventsFor, getPost, postsFor, type Category } from "@/data/content";
 import { registerFonts } from "./assets";
 import {
   AboutDocument,
@@ -21,7 +21,7 @@ import { HistoryDocument } from "./history";
  */
 export type BuiltPdf = { buffer: Buffer; filename: string };
 
-const CATEGORIES: Category[] = ["Notícias", "Lutas", "Eleições", "Jurídico", "Agenda"];
+const CATEGORIES: readonly Category[] = categories;
 
 export async function buildPdf(
   company: Company,
@@ -32,10 +32,10 @@ export async function buildPdf(
   const [kind, slug, ...rest] = segments;
   if (rest.length) return null;
 
-  const pagePath = `/${company.slug}/${segments.join("/")}`;
+  const pagePath = `${companyBase(company)}/${segments.join("/")}`;
   const onlineUrl = `${options.origin}${pagePath}`.replace(/^https?:\/\//, "");
   const ctx = { company, onlineUrl };
-  const name = (s: string) => `sintaema-${company.slug}-${s}.pdf`;
+  const name = (s: string) => (isGeneral(company) ? `sintaema-${s}.pdf` : `sintaema-${company.slug}-${s}.pdf`);
 
   let element: ReactElement<DocumentProps>;
   let filename: string;

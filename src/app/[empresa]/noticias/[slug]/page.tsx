@@ -9,7 +9,7 @@ import { ReadingProgress } from "@/components/ScrollWidgets";
 import { ShareButtons } from "@/components/ShareButtons";
 import { Waves } from "@/components/Waves";
 import { DropDivider, DropRipples, MovingWave, UnderwaterScene } from "@/components/water/WaterFx";
-import { getCompany } from "@/data/companies";
+import { companyBase, getCompany } from "@/data/companies";
 import { getPost, relatedPosts } from "@/data/content";
 import { categoryStyles, formatDate, readingTime } from "@/lib/format";
 
@@ -41,7 +41,7 @@ export default async function PostPage({
   const company = getCompany(empresa);
   const post = company ? getPost(slug, empresa) : undefined;
   if (!company || !post) notFound();
-  const base = `/${company.slug}`;
+  const base = companyBase(company);
   const related = relatedPosts(slug, empresa);
 
   return (
@@ -67,7 +67,7 @@ export default async function PostPage({
           <nav aria-label="Trilha de navegação" className="animate-fade-in">
             <ol className="flex flex-wrap items-center gap-1.5 text-xs text-sky-200/80 sm:text-sm">
               <li>
-                <Link href={base} className="transition hover:text-white">Início</Link>
+                <Link href={base || "/"} className="transition hover:text-white">Início</Link>
               </li>
               <li className="flex items-center gap-1.5">
                 <Icon name="chevronRight" className="h-3 w-3 opacity-60" />

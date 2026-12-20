@@ -37,7 +37,7 @@
 
 - [✨ Destaques](#-destaques)
 - [📜 Nossa história, uma experiência de storytelling](#-nossa-história-uma-experiência-de-storytelling)
-- [🏢 Portal por empresa](#-portal-por-empresa)
+- [🏢 Portal geral e “Sua empresa”](#-portal-geral-e-sua-empresa)
 - [📄 Documentos em PDF](#-documentos-em-pdf)
 - [🔐 Painel interno e perfis de acesso](#-painel-interno-e-perfis-de-acesso)
 - [🧱 Arquitetura](#-arquitetura)
@@ -148,9 +148,13 @@ Cada espaço de foto tem uma **finalidade narrativa** e um nome de arquivo. Bast
 
 ---
 
-## 🏢 Portal por empresa
+## 🏢 Portal geral e “Sua empresa”
 
-O endereço raiz (`/`) mostra a escolha da empresa. Cada empresa tem o próprio portal em **`/[empresa]`**, com cores e logo próprios. As cores claras e escuras são calculadas automaticamente a partir de três cores-base ([`src/lib/theme.ts`](src/lib/theme.ts)).
+O endereço raiz (`/`) é o **portal geral** do SINTAEMA-SC, aberto a todos os públicos: notícias sobre saneamento e o mundo do trabalho, história, diretoria, jurídico, convênios, agenda e filiação. Suas páginas não têm prefixo (`/noticias`, `/diretoria`, `/convenios`…).
+
+Por dentro, o portal geral usa as mesmas páginas das empresas com a “empresa” `sintaema` ([`src/data/companies.ts`](src/data/companies.ts)): o [`next.config.ts`](next.config.ts) reescreve `/noticias` para `/sintaema/noticias`, e quem digita `/sintaema/...` é redirecionado para o endereço limpo. Ele mostra só o conteúdo marcado como **“Todas as empresas”** no painel. Diretoria e convênios são editados em [`src/data/diretoria.ts`](src/data/diretoria.ts) e [`src/data/convenios.ts`](src/data/convenios.ts).
+
+O menu **“Sua empresa”** (`/empresas`) leva ao espaço de cada empresa em **`/[empresa]`**, com cores e logo próprios. As cores claras e escuras são calculadas automaticamente a partir de três cores-base ([`src/lib/theme.ts`](src/lib/theme.ts)).
 
 | Empresa | Endereço |
 |---|---|
@@ -163,10 +167,10 @@ O endereço raiz (`/`) mostra a escolha da empresa. Cada empresa tem o próprio 
 | Serrana EBS | `/serrana-ebs` |
 | AEGEA | `/aegea` |
 
-**Páginas de cada portal:** início · `historia` · `noticias` (+ categorias Notícias, Lutas, Eleições, Jurídico, Agenda) · `noticias/[slug]` · `juridico` · `filie-se` · `agenda` · `contato` · `busca` · `pdf/...`
+**Páginas de cada portal:** início · `historia` · `diretoria` · `convenios` · `noticias` (+ categorias Notícias, Saneamento, Mundo do trabalho, Lutas, Eleições, Jurídico, Agenda) · `noticias/[slug]` · `juridico` · `filie-se` · `agenda` · `contato` · `busca` · `pdf/...`
 
 > [!TIP]
-> Matérias, eventos e informativos podem valer para **todas** as empresas ou só para algumas (campo `companies`). Os endereços antigos sem empresa (`/sobre`, `/noticias`…) levam à tela de escolha.
+> Matérias, eventos e informativos podem valer para **todas** as empresas ou só para algumas (campo `companies`). O conteúdo de “todas” aparece no portal geral e em todas as empresas; o de uma empresa aparece só no espaço dela.
 
 ---
 
@@ -294,7 +298,7 @@ sindicato/
 │   └── images/              → imagens das notícias iniciais
 ├── 📁 src/
 │   ├── app/
-│   │   ├── page.tsx                → escolha da empresa
+│   │   ├── empresas/page.tsx       → menu “Sua empresa” (escolha da empresa)
 │   │   ├── [empresa]/              → portal de cada empresa
 │   │   │   ├── historia/           → experiência “Nossa história” (+ historia.css)
 │   │   │   ├── noticias/ juridico/ filie-se/ agenda/ contato/ busca/
@@ -341,7 +345,7 @@ npm run criar-admin
 npm run dev
 ```
 
-Abra **http://localhost:3000**, escolha uma empresa e explore. O painel fica em **http://localhost:3000/entrar**.
+Abra **http://localhost:3000** para ver o portal geral; o menu “Sua empresa” leva ao espaço de cada empresa. O painel fica em **http://localhost:3000/entrar**.
 
 | Comando | O que faz |
 |---|---|

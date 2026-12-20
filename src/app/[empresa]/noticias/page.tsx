@@ -4,21 +4,14 @@ import { NewsCard } from "@/components/NewsCard";
 import { PdfActions } from "@/components/PdfActions";
 import { PageHero } from "@/components/PageHero";
 import { Reveal } from "@/components/Reveal";
-import { postsFor, type Category } from "@/data/content";
+import { categories, postsFor, type Category } from "@/data/content";
 import { resolveCompany, type CompanyParams } from "@/lib/company";
 
 
 // Lê o banco (editado pelo painel): renderiza a cada acesso.
 export const dynamic = "force-dynamic";
 
-const filters: Array<Category | "Todas"> = [
-  "Todas",
-  "Notícias",
-  "Lutas",
-  "Eleições",
-  "Jurídico",
-  "Agenda",
-];
+const filters: Array<Category | "Todas"> = ["Todas", ...categories];
 
 export const metadata = {
   title: "Notícias",

@@ -103,7 +103,7 @@ export default async function ContentPage({
       ) : (
         <ul className="mt-3 grid gap-3">
           {posts.map((post, index) => {
-            const viewCompany = post.companies[0] ?? "casan";
+            const viewCompany = post.companies[0];
             const published = post.status === "publicado";
             return (
               <li
@@ -169,7 +169,7 @@ export default async function ContentPage({
                   </Link>
                   {published ? (
                     <a
-                      href={`/${viewCompany}/noticias/${post.slug}`}
+                      href={viewCompany ? `/${viewCompany}/noticias/${post.slug}` : `/noticias/${post.slug}`}
                       target="_blank"
                       rel="noreferrer"
                       title="Ver no site"

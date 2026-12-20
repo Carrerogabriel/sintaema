@@ -1,6 +1,14 @@
 /** Constantes e tipos públicos — pode ser importado por componentes do navegador. */
 
-export const categories = ["Notícias", "Lutas", "Eleições", "Jurídico", "Agenda"] as const;
+export const categories = [
+  "Notícias",
+  "Saneamento",
+  "Mundo do trabalho",
+  "Lutas",
+  "Eleições",
+  "Jurídico",
+  "Agenda",
+] as const;
 
 export type Category = (typeof categories)[number];
 

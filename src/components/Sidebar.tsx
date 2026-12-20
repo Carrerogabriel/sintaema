@@ -1,12 +1,12 @@
 import Link from "next/link";
-import type { Company } from "@/data/companies";
+import { companyBase, type Company } from "@/data/companies";
 import { eventsFor } from "@/data/content";
 import { formatShortDate } from "@/lib/format";
 import { Icon } from "./Icon";
 import { Reveal } from "./Reveal";
 
 export function Sidebar({ company }: { company: Company }) {
-  const base = `/${company.slug}`;
+  const base = companyBase(company);
   const upcoming = [...eventsFor(company.slug)].sort((a, b) => b.date.localeCompare(a.date));
 
   return (
