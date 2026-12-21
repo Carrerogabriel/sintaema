@@ -4,6 +4,7 @@ import { Icon } from "@/components/Icon";
 import { PageHero } from "@/components/PageHero";
 import { PdfActions } from "@/components/PdfActions";
 import { Reveal } from "@/components/Reveal";
+import { ofCompany } from "@/data/companies";
 import { joinBenefits as benefits, joinSteps as steps } from "@/data/institucional";
 import { resolveCompany, type CompanyParams } from "@/lib/company";
 
@@ -20,7 +21,7 @@ export default async function JoinPage({ params }: CompanyParams) {
             Filie-se ao <span className="text-brand-green">Sintaema</span>
           </>
         }
-        description={`Trabalhadora e trabalhador da ${company.name}: cada direito conquistado foi fruto de muita luta. Faça parte.`}
+        description={`Trabalhadora e trabalhador ${ofCompany(company)}: cada direito conquistado foi fruto de muita luta. Faça parte.`}
         crumbs={[{ label: "Filie-se" }]}
         base={base}
       >

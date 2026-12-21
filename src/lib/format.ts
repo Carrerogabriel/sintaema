@@ -26,6 +26,8 @@ export function readingTime(post: Post) {
 
 export const categoryStyles: Record<Category, string> = {
   Notícias: "bg-brand-blue text-white",
+  Saneamento: "bg-cyan-700 text-white",
+  "Mundo do trabalho": "bg-orange-600 text-white",
   Lutas: "bg-red-600 text-white",
   Eleições: "bg-amber-500 text-brand-navy-dark",
   Jurídico: "bg-violet-600 text-white",

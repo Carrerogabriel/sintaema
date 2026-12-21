@@ -1,5 +1,5 @@
 import { Document, Text, View } from "@react-pdf/renderer";
-import type { Company } from "@/data/companies";
+import { isGeneral, ofCompany, type Company } from "@/data/companies";
 import { site, type Post } from "@/data/content";
 import {
   aboutParagraphs,
@@ -197,7 +197,7 @@ export async function AgendaDocument({ company, onlineUrl, events }: Ctx & { eve
         <Masthead t={t} company={company} section="Agenda" dateLabel={todayLabel()} />
         <Kicker t={t}>Calendário</Kicker>
         <Title t={t}>Agenda da categoria</Title>
-        <Standfirst t={t}>{`Atos, assembleias e atendimentos do SINTAEMA-SC para a categoria da ${company.name}.`}</Standfirst>
+        <Standfirst t={t}>{`Atos, assembleias e atendimentos do SINTAEMA-SC para a categoria ${ofCompany(company)}.`}</Standfirst>
         <View style={{ height: 16 }} />
         {events.map((event) => {
           const d = formatShortDate(event.date);
@@ -320,7 +320,7 @@ export async function LegalDocument({ company, onlineUrl }: Ctx) {
         <Kicker t={t}>Guia de atendimento</Kicker>
         <Title t={t}>Assessoria jurídica</Title>
         <Standfirst t={t}>
-          {`Trabalhador(a) da ${company.name}: o plantão dos advogados no SINTAEMA-SC ocorre ${site.lawyers}. Todos os atendimentos precisam de agendamento.`}
+          {`Trabalhador(a) ${ofCompany(company)}: o plantão dos advogados no SINTAEMA-SC ocorre ${site.lawyers}. Todos os atendimentos precisam de agendamento.`}
         </Standfirst>
 
         <InfoBox t={t} title="Plantão jurídico">
@@ -380,7 +380,7 @@ export async function JoinDocument({ company, onlineUrl }: Ctx) {
         <Kicker t={t}>Campanha de filiação</Kicker>
         <Title t={t}>Filie-se ao Sintaema</Title>
         <Standfirst t={t}>
-          {`Trabalhadora e trabalhador da ${company.name}: cada direito conquistado foi fruto de muita luta. Faça parte desta história.`}
+          {`Trabalhadora e trabalhador ${ofCompany(company)}: cada direito conquistado foi fruto de muita luta. Faça parte desta história.`}
         </Standfirst>
         {image ? <Figure t={t} image={image} caption="Grupo de pessoas unidas em ato público" height={190} /> : null}
 
@@ -467,7 +467,7 @@ export async function JoinDocument({ company, onlineUrl }: Ctx) {
           <View style={{ marginTop: 8, padding: 12, borderWidth: 0.6, borderColor: t.rule, backgroundColor: "#FFFFFF" }}>
             <Text style={formHeading(t)}>AUTORIZAÇÃO</Text>
             <Text style={{ fontSize: 9.5, lineHeight: 1.6, textAlign: "justify" }}>
-              {`Declaro minha filiação ao ${site.fullName} — ${site.name}, CNPJ ${site.cnpj}, e autorizo a ${company.name} a descontar mensalmente em folha de pagamento a contribuição associativa de ${site.contribution}, a ser repassada à entidade, até manifestação em contrário por escrito.`}
+              {`Declaro minha filiação ao ${site.fullName} — ${site.name}, CNPJ ${site.cnpj}, e autorizo ${isGeneral(company) ? "a empresa em que trabalho" : `a ${company.name}`} a descontar mensalmente em folha de pagamento a contribuição associativa de ${site.contribution}, a ser repassada à entidade, até manifestação em contrário por escrito.`}
             </Text>
           </View>
 

@@ -120,7 +120,8 @@ const steps: Array<{ title: string; text: string; art: ReactNode }> = [
   { title: "Esgoto tratado", text: "Coletado, tratado e devolvido limpo à natureza.", art: <Devolucao /> },
 ];
 
-export function WaterJourney({ companyName }: { companyName: string }) {
+/** `where`: "na CASAN", "em Santa Catarina"... */
+export function WaterJourney({ where }: { where: string }) {
   return (
     <section className="relative isolate overflow-hidden bg-gradient-to-b from-white via-brand-water/40 to-white py-16 md:py-24">
       <div className="container-site">
@@ -130,7 +131,7 @@ export function WaterJourney({ companyName }: { companyName: string }) {
             Do manancial à sua torneira
           </h2>
           <p className="mt-3 text-slate-600">
-            Cada etapa do saneamento na {companyName} depende de quem trabalha nela. É essa
+            Cada etapa do saneamento {where} depende de quem trabalha nela. É essa
             categoria que o SINTAEMA representa.
           </p>
         </Reveal>

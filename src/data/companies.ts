@@ -142,6 +142,39 @@ export const companies: Company[] = [
   },
 ];
 
+/**
+ * Portal geral do SINTAEMA-SC, aberto a todos os públicos (trabalhadores,
+ * imprensa, outras entidades e cidadãos). Usa o mesmo conjunto de páginas
+ * das empresas, servido sem prefixo: `/noticias` é reescrito para
+ * `/sintaema/noticias` (ver next.config.ts). Não aparece no menu "Sua empresa".
+ * Mostra só o conteúdo marcado como "Todas as empresas" no painel.
+ */
+export const GENERAL_SLUG = "sintaema";
+
+export const general: Company = {
+  slug: GENERAL_SLUG,
+  name: "Saneamento catarinense",
+  logoLines: ["SINTAEMA-SC"],
+  fullName: "SINTAEMA-SC",
+  tagline: "Água é vida, privatizá-la é crime",
+  description:
+    "Desde 1977 o SINTAEMA-SC organiza as trabalhadoras e os trabalhadores do saneamento em Santa Catarina e defende a água pública como direito de toda a sociedade.",
+  region: "Santa Catarina",
+  // Cores institucionais (as mesmas do padrão em globals.css).
+  colors: { primary: "#0B2E5C", accent: "#1AAA4A", secondary: "#0090D0" },
+  highlights: [],
+};
+
+export const isGeneral = (company: Company) => company.slug === GENERAL_SLUG;
+
+/** Início dos endereços de um portal: "" no portal geral, "/casan" numa empresa. */
+export const companyBase = (company: Company) => (isGeneral(company) ? "" : `/${company.slug}`);
+
+/** "da CASAN" numa empresa; "do saneamento catarinense" no portal geral. */
+export const ofCompany = (company: Company) =>
+  isGeneral(company) ? "do saneamento catarinense" : `da ${company.name}`;
+
 export function getCompany(slug: string) {
+  if (slug === GENERAL_SLUG) return general;
   return companies.find((company) => company.slug === slug);
 }

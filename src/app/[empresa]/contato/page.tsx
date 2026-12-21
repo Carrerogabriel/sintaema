@@ -2,6 +2,7 @@ import { ContactForm } from "@/components/ContactForm";
 import { Icon, SocialIcon, type IconName } from "@/components/Icon";
 import { PageHero } from "@/components/PageHero";
 import { Reveal } from "@/components/Reveal";
+import { isGeneral } from "@/data/companies";
 import { site } from "@/data/content";
 import { resolveCompany, type CompanyParams } from "@/lib/company";
 
@@ -28,7 +29,7 @@ export default async function ContactPage({ params }: CompanyParams) {
 
       <div className="container-site -mt-6 grid gap-8 md:-mt-10 lg:grid-cols-[minmax(0,1fr)_380px]">
         <Reveal className="relative z-10">
-          <ContactForm companyName={company.name} />
+          <ContactForm companyName={isGeneral(company) ? undefined : company.name} />
         </Reveal>
 
         <aside className="grid gap-4 lg:h-fit">

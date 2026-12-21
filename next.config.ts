@@ -1,7 +1,21 @@
 import type { NextConfig } from "next";
 
-// Old URLs (before the per-company portal) send visitors to the company picker.
-const legacyPaths = ["sobre", "noticias", "agenda", "juridico", "filie-se", "contato", "busca"];
+// O portal geral usa as mesmas páginas das empresas, com a "empresa" sintaema.
+// Os endereços dele não têm prefixo: /noticias é servido por /sintaema/noticias.
+const GENERAL = "sintaema";
+const generalPaths = [
+  "historia",
+  "sobre",
+  "noticias",
+  "agenda",
+  "juridico",
+  "filie-se",
+  "contato",
+  "busca",
+  "diretoria",
+  "convenios",
+  "pdf",
+];
 
 const nextConfig: NextConfig = {
   // Geração de PDF roda no Node, fora do bundle.
@@ -22,10 +36,24 @@ const nextConfig: NextConfig = {
     serverActions: { bodySizeLimit: "12mb" },
   },
   async redirects() {
-    return legacyPaths.flatMap((path) => [
-      { source: `/${path}`, destination: "/", permanent: false },
-      { source: `/${path}/:rest*`, destination: "/", permanent: false },
-    ]);
+    return [
+      // Quem digitar /sintaema/... vai para o endereço limpo do portal geral.
+      { source: `/${GENERAL}`, destination: "/", permanent: true },
+      { source: `/${GENERAL}/:path*`, destination: "/:path*", permanent: true },
+    ];
+  },
+  async rewrites() {
+    return {
+      beforeFiles: [],
+      afterFiles: [
+        { source: "/", destination: `/${GENERAL}` },
+        ...generalPaths.flatMap((path) => [
+          { source: `/${path}`, destination: `/${GENERAL}/${path}` },
+          { source: `/${path}/:rest*`, destination: `/${GENERAL}/${path}/:rest*` },
+        ]),
+      ],
+      fallback: [],
+    };
   },
   images: {
     remotePatterns: [

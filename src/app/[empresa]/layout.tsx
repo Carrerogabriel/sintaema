@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
 import { BackToTop } from "@/components/ScrollWidgets";
-import { companies, getCompany } from "@/data/companies";
+import { companies, general, getCompany, isGeneral } from "@/data/companies";
 import { resolveCompany } from "@/lib/company";
 import { themeVars } from "@/lib/theme";
 
@@ -11,7 +11,7 @@ import { themeVars } from "@/lib/theme";
 
 /** Gera as páginas estáticas de todas as empresas no build. */
 export function generateStaticParams() {
-  return companies.map((company) => ({ empresa: company.slug }));
+  return [general, ...companies].map((company) => ({ empresa: company.slug }));
 }
 
 export async function generateMetadata({
@@ -22,10 +22,11 @@ export async function generateMetadata({
   const { empresa } = await params;
   const company = getCompany(empresa);
   if (!company) return {};
+  const label = isGeneral(company) ? "SINTAEMA-SC" : `SINTAEMA · ${company.name}`;
   return {
     title: {
-      absolute: `SINTAEMA · ${company.name}`,
-      template: `%s | SINTAEMA · ${company.name}`,
+      absolute: isGeneral(company) ? `SINTAEMA-SC · ${company.tagline}` : label,
+      template: `%s | ${label}`,
     },
     description: `${company.description}`,
     other: { "theme-color": company.colors.primary },
